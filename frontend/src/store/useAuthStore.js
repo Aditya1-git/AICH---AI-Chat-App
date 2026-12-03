@@ -3,8 +3,12 @@ import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 
+const rawSocketUrl = import.meta.env.VITE_SOCKET_URL?.trim().replace(/\/+$/, "");
 const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL ||
+  rawSocketUrl ||
+  (import.meta.env.VITE_API_URL
+    ? import.meta.env.VITE_API_URL.trim().replace(/\/+$/, "").replace(/\/api$/, "")
+    : null) ||
   (import.meta.env.DEV ? "http://localhost:5001" : null);
 
 export const useAuthStore = create((set, get) => ({
@@ -88,6 +92,7 @@ export const useAuthStore = create((set, get) => ({
       query: {
         userId: authUser._id,
       },
+      withCredentials: true,
     });
     socket.connect();
     set({ socket });

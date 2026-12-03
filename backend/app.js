@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { connectDB } from "./lib/db.js";
+import { getAllowedOrigins } from "./lib/cors.js";
 import authRoute from "./routes/authRoute.js";
 import messageRoute from "./routes/messageRoute.js";
 import aiRoute from "./routes/aiRoute.js";
@@ -10,14 +11,10 @@ import aiRoute from "./routes/aiRoute.js";
 dotenv.config();
 
 const app = express();
-
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://aich-ai-chat-app.vercel.app"
-];
+app.set("trust proxy", 1);
 
 app.use(cors({
-  origin: allowedOrigins,
+  origin: getAllowedOrigins(),
   credentials: true
 }));
 

@@ -1,10 +1,14 @@
 import jwt from "jsonwebtoken";
 
 export const getCookieOptions = () => {
-  const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  const isProduction =
+    process.env.NODE_ENV === "production" ||
+    Boolean(process.env.RENDER) ||
+    Boolean(process.env.VERCEL);
   return {
     httpOnly: true,
-    sameSite: isProduction ? "lax" : "strict",
+    // Cross-site requests (Vercel frontend -> Render backend) require SameSite=None + Secure
+    sameSite: isProduction ? "none" : "strict",
     secure: isProduction,
   };
 };

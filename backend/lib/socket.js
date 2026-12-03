@@ -1,18 +1,13 @@
-
 import { Server } from "socket.io";
+import { getAllowedOrigins } from "./cors.js";
 
 let io = null;
 const userSocketMap = {};
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://aich-ai-chat-app.vercel.app"
-];
-
 export function initSocket(server) {
   io = new Server(server, {
     cors: {
-      origin: allowedOrigins,
+      origin: getAllowedOrigins(),
       credentials: true,
     },
   });
