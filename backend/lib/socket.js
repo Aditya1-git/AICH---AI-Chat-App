@@ -1,18 +1,25 @@
+
 import { Server } from "socket.io";
 
 let io = null;
-const userSocketMap = {}; // { userId: socketId }
+const userSocketMap = {};
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://aich-ai-chat-app.vercel.app"
+];
 
 export function initSocket(server) {
   io = new Server(server, {
     cors: {
-      origin: [process.env.CLIENT_URL || "http://localhost:5173"],
+      origin: allowedOrigins,
       credentials: true,
     },
   });
 
   io.on("connection", (socket) => {
     const userId = socket.handshake.query.userId;
+
     if (userId) {
       userSocketMap[userId] = socket.id;
     }
@@ -23,6 +30,7 @@ export function initSocket(server) {
       if (userId) {
         delete userSocketMap[userId];
       }
+
       io.emit("getOnlineUsers", Object.keys(userSocketMap));
     });
   });
