@@ -1,5 +1,5 @@
 import cloudinary from "../lib/cloudinary.js";
-import { generateToken } from "../lib/utils.js";
+import { generateToken, getCookieOptions } from "../lib/utils.js";
 import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 
@@ -74,7 +74,7 @@ export const login = async (req,res) => {
 
 export const logout = (req,res) => {
     try{
-        res.cookie("jwt" , "" , {maxAge:0});
+        res.cookie("jwt" , "" , { maxAge: 0, ...getCookieOptions() });
         res.status(200).json({message: "Logged out successfully"})
     }catch(err){
         return res.status(500).json({message: err.message});

@@ -1,17 +1,26 @@
-import { create } from "zustand"
+import { create } from "zustand";
+
+const getInitialTheme = () => {
+  if (typeof window === "undefined") return "light";
+  return localStorage.getItem("aich-theme") === "dark" ? "dark" : "light";
+};
+
+const applyTheme = (theme) => {
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }
+};
+
+const initialTheme = getInitialTheme();
+applyTheme(initialTheme);
 
 export const useThemeStore = create((set) => ({
-    theme: localStorage.getItem("chat-theme") || "coffee",
-    setTheme: (theme) => {
-        localStorage.setItem("chat-theme", theme);
-        set({ theme });
-        // also update the document root so daisyUI theme applies globally
-        if (typeof document !== 'undefined') document.documentElement.setAttribute('data-theme', theme);
-    },
-}))
-
-// initialize document theme on module load
-if (typeof document !== 'undefined') {
-  const initial = localStorage.getItem('chat-theme') || 'coffee'
-  document.documentElement.setAttribute('data-theme', initial)
-}
+  theme: initialTheme,
+  toggleTheme: () =>
+    set((state) => {
+      const next = state.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("aich-theme", next);
+      applyTheme(next);
+      return { theme: next };
+    }),
+}));

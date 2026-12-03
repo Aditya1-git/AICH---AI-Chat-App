@@ -1,27 +1,19 @@
-import { MessageSquare } from 'lucide-react'
-import React from 'react'
+import { MessageSquare } from "lucide-react";
 
 const NoChatSelected = () => {
-    return (
-        <div className='w-full flex flex-1 flex-col items-center justify-center p-16 bg-base-100/50'>
-            <div className='max-w-s=md text-center space-y-6'>
-                {/* icon display */}
-                <div className='flex justify-center gap-4 mb-4'>
-                    <div className='relative'>
-                        <div className='w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center '>
-                            <MessageSquare className='w-8 h-8 text-primary' />
-                        </div>
-                    </div>
-                </div>
-
-                {/* welcome Text */}
-                <h2 className='text-2xl font-bold'>Welcome to AICH</h2>
-                <p className='text-base-content/60'>
-                    Select a conversation from the sidebar to start chatting
-                </p> 
-            </div>
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center p-8 bg-white dark:bg-black">
+      <div className="max-w-sm text-center space-y-3">
+        <div className="size-12 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex items-center justify-center mx-auto">
+          <MessageSquare className="size-6 text-black dark:text-white" />
         </div>
-    )
-}
+        <h2 className="text-lg font-semibold text-black dark:text-white">Welcome to AICH</h2>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          Select a contact from the sidebar to start chatting.
+        </p>
+      </div>
+    </div>
+  );
+};
 
-export default NoChatSelected
+export default NoChatSelected;

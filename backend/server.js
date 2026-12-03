@@ -1,63 +1,34 @@
-import express from "express";
-import dotenv from "dotenv";
-import { connectDB } from "./lib/db.js";
-import authRoute from "./routes/authRoute.js"
-import messageRoute from "./routes/messageRoute.js"
-import aiRoute from "./routes/aiRoute.js";
-import cookieParser from "cookie-parser";
-import cors from "cors";
-import { app, server } from "./lib/socket.js";
+import http from "http";
 import path from "path";
+import express from "express";
+import app from "./app.js";
+import { connectDB } from "./lib/db.js";
+import { initSocket } from "./lib/socket.js";
 
-
-dotenv.config();
-
-
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5001;
 const __dirname = path.resolve();
 
+if (process.env.NODE_ENV === "production" && !process.env.VERCEL) {
+  app.use(express.static(path.join(__dirname, "../frontend/dist")));
 
-app.use(cors({
-    origin: "http://localhost:5173",
-    credentials: true,
-}));
-
-
-app.use(express.json({ limit: "5mb" }));
-app.use(express.urlencoded({ extended: true, limit: "5mb" }));
-app.use(cookieParser());
-
-app.use("/api/auth", authRoute);
-app.use("/api/message", messageRoute);
-app.use("/api/ai", aiRoute);
-
-if (process.env.NODE_ENV === "production") {
-    app.use(
-        express.static(
-            path.join(__dirname, "../frontend/dist")
-        )
-    );
-
-    app.use((req, res) => {
-        res.sendFile(
-            path.join(
-                __dirname,
-                "../frontend/dist/index.html"
-            )
-        );
-    });
+  app.use((req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
+  });
 }
 
+const server = http.createServer(app);
+initSocket(server);
+
 const startServer = async () => {
-    try {
-        await connectDB();
-        server.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`)
-        })
-    } catch (err) {
-        console.error("Server failed to start:", err.message);
-        process.exit(1);
-    }
+  try {
+    await connectDB();
+    server.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("Server failed to start:", err.message);
+    process.exit(1);
+  }
 };
 
 startServer();

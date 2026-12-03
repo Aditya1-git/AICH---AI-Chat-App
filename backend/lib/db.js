@@ -1,26 +1,29 @@
 import mongoose from "mongoose";
-import Message from "../models/messageModel.js";
+
+let cached = globalThis._mongooseCache;
+if (!cached) {
+  cached = globalThis._mongooseCache = { conn: null, promise: null };
+}
 
 export const connectDB = async () => {
-    try {
-        if (!process.env.MONGODB_URI) {
-            throw new Error("MONGODB_URI is not set");
-        }
+  if (cached.conn) {
+    return cached.conn;
+  }
 
-        const conn = await mongoose.connect(process.env.MONGODB_URI);
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is not set");
+  }
 
-        console.log("Host:", conn.connection.host);
-        console.log("Database:", conn.connection.name);
+  if (!cached.promise) {
+    cached.promise = mongoose.connect(process.env.MONGODB_URI).then((m) => m);
+  }
 
-        const collections = await conn.connection.db.listCollections().toArray();
-        console.log(
-            "Collections:",
-            collections.map(c => c.name)
-        );
-        const count = await Message.countDocuments();
-        console.log("Message Count:", count);
-    } catch (err) {
-        console.log("MongoDB connection error : ", err.message);
-        throw err;
-    }
+  try {
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (err) {
+    cached.promise = null;
+    console.error("MongoDB connection error:", err.message);
+    throw err;
+  }
 };
